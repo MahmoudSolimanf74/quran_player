@@ -26,8 +26,12 @@ class PlayerControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.primaryColor;
+    final textColor = theme.textTheme.bodyLarge?.color ?? Colors.white;
+
     Color iconColor(bool active) =>
-        active ? const Color(0xFF8B5CF6) : Colors.grey;
+        active ? primaryColor : Colors.grey;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -39,7 +43,7 @@ class PlayerControls extends StatelessWidget {
         ),
         IconButton(
           icon: const Icon(Icons.skip_previous),
-          color: Colors.white,
+          color: textColor,
           onPressed: prev,
         ),
         GestureDetector(
@@ -48,11 +52,11 @@ class PlayerControls extends StatelessWidget {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: const Color(0xFF8B5CF6),
+              color: primaryColor,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF8B5CF6).withOpacity(0.4),
+                  color: primaryColor.withOpacity(0.4),
                   blurRadius: 20,
                 ),
               ],
@@ -66,7 +70,7 @@ class PlayerControls extends StatelessWidget {
         ),
         IconButton(
           icon: const Icon(Icons.skip_next),
-          color: Colors.white,
+          color: textColor,
           onPressed: next,
         ),
         IconButton(

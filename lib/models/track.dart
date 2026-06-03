@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 class Track {
   final String id;
   final String title;
-  final Duration duration;
+  Duration duration;
   final Color gradientFrom;
   final Color gradientTo;
   final String filePath;

@@ -27,18 +27,27 @@ class MiniPlayer extends StatelessWidget {
         ? progress.inMilliseconds / duration.inMilliseconds
         : 0.0;
 
+    final theme = Theme.of(context);
+    final primaryColor = theme.primaryColor;
+    final textColor = theme.textTheme.bodyLarge?.color ?? Colors.white;
+    final isDark = theme.brightness == Brightness.dark;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        margin: EdgeInsets.zero,
         padding: const EdgeInsets.all(8),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1A1A).withOpacity(0.8),
+          color: theme.cardColor.withOpacity(0.85),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white.withOpacity(0.1)),
+          border: Border.all(color: textColor.withOpacity(0.08)),
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 12),
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.4 : 0.1),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
           ],
         ),
         child: Column(
@@ -47,59 +56,58 @@ class MiniPlayer extends StatelessWidget {
             // progress bar
             Stack(
               children: [
-                Container(height: 2, color: Colors.white.withOpacity(0.05)),
+                Container(height: 2, color: textColor.withOpacity(0.05)),
                 FractionallySizedBox(
                   widthFactor: percent,
-                  child: Container(height: 2, color: const Color(0xFF8B5CF6)),
+                  child: Container(height: 2, color: primaryColor),
                 ),
               ],
             ),
             Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [track.gradientFrom, track.gradientTo],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(8),
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [track.gradientFrom, track.gradientTo],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
+                    borderRadius: BorderRadius.circular(8),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          track.title,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 14,
-                          ),
-                          overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        track.title,
+                        style: TextStyle(
+                          color: textColor,
+                          fontSize: 14,
                         ),
-                      ],
-                    ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: Icon(
-                      isPlaying ? Icons.pause : Icons.play_arrow,
-                      color: Colors.white,
-                    ),
-                    onPressed: onTogglePlay,
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: Icon(
+                    isPlaying ? Icons.pause : Icons.play_arrow,
+                    color: textColor,
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.skip_next, color: Colors.white),
-                    onPressed: onNext,
-                  ),
-                ],
-              ),
+                  onPressed: onTogglePlay,
+                ),
+                IconButton(
+                  icon: Icon(Icons.skip_next, color: textColor),
+                  onPressed: onNext,
+                ),
+              ],
+            ),
           ],
-          
         ),
       ),
     );

@@ -22,6 +22,12 @@ class _ProgressBarState extends State<ProgressBar> {
   double _localPercent = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _localPercent = _calcPercent(widget.progress);
+  }
+
+  @override
   void didUpdateWidget(covariant ProgressBar old) {
     super.didUpdateWidget(old);
     if (!_dragging) {
@@ -49,6 +55,11 @@ class _ProgressBarState extends State<ProgressBar> {
   Widget build(BuildContext context) {
     final thumbVisible = _dragging || _hovering;
 
+    final theme = Theme.of(context);
+    final primaryColor = theme.primaryColor;
+    final textColor = theme.textTheme.bodyLarge?.color ?? Colors.white;
+    final inactiveColor = textColor.withOpacity(0.15);
+
     return MouseRegion(
       onEnter: (_) => setState(() => _hovering = true),
       onExit: (_) => setState(() => _hovering = false),
@@ -70,47 +81,51 @@ class _ProgressBarState extends State<ProgressBar> {
         },
         child: Column(
           children: [
-            SizedBox(
-              height: 20,
-              child: Stack(
-                children: [
-                  Container(
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white30,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  FractionallySizedBox(
-                    widthFactor: _localPercent,
-                    child: Container(
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF8B5CF6),
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  if (thumbVisible)
-                    Positioned(
-                      left:
-                          (_localPercent * MediaQuery.of(context).size.width) -
-                          6,
-                      top: -4,
-                      child: Container(
-                        width: 12,
-                        height: 12,
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final barWidth = constraints.maxWidth;
+                return SizedBox(
+                  height: 20,
+                  child: Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      Container(
+                        height: 4,
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: const [
-                            BoxShadow(color: Colors.black26, blurRadius: 4),
-                          ],
+                          color: inactiveColor,
+                          borderRadius: BorderRadius.circular(2),
                         ),
                       ),
-                    ),
-                ],
-              ),
+                      FractionallySizedBox(
+                        widthFactor: _localPercent,
+                        child: Container(
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: primaryColor,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      if (thumbVisible)
+                        Positioned(
+                          left: (_localPercent * barWidth) - 6,
+                          top: 4, // (20 height box - 12 height thumb) / 2 = 4 for vertical centering
+                          child: Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: textColor,
+                              shape: BoxShape.circle,
+                              boxShadow: const [
+                                BoxShadow(color: Colors.black26, blurRadius: 4),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
             ),
             const SizedBox(height: 4),
             Row(
@@ -118,11 +133,11 @@ class _ProgressBarState extends State<ProgressBar> {
               children: [
                 Text(
                   _format(widget.progress),
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  style: TextStyle(fontSize: 12, color: textColor.withOpacity(0.6)),
                 ),
                 Text(
                   _format(widget.duration),
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  style: TextStyle(fontSize: 12, color: textColor.withOpacity(0.6)),
                 ),
               ],
             ),
@@ -133,8 +148,18 @@ class _ProgressBarState extends State<ProgressBar> {
   }
 
   String _format(Duration d) {
-    final m = d.inMinutes;
-    final s = d.inSeconds % 60;
-    return '$m:${s.toString().padLeft(2, '0')}';
+    if (d.isNegative) {
+      d = Duration.zero;
+    }
+    if (d.inHours > 0) {
+      final h = d.inHours;
+      final m = d.inMinutes % 60;
+      final s = d.inSeconds % 60;
+      return '$h:${m.toString().padLeft(2, '0')}:${s.toString().padLeft(2, '0')}';
+    } else {
+      final m = d.inMinutes;
+      final s = d.inSeconds % 60;
+      return '$m:${s.toString().padLeft(2, '0')}';
+    }
   }
 }

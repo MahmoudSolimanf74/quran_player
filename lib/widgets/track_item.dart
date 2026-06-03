@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/track.dart';
+import 'equalizer_visualizer.dart';
 
 /// A single row in the library list.  The design is heavily based on the
 /// React `TrackItem` component provided by the user, but translated to
@@ -9,6 +10,7 @@ class TrackItem extends StatelessWidget {
   final bool isActive;
   final bool isPlaying;
   final VoidCallback onTap;
+  final Widget? trailing;
 
   const TrackItem({
     Key? key,
@@ -16,12 +18,17 @@ class TrackItem extends StatelessWidget {
     required this.isActive,
     required this.isPlaying,
     required this.onTap,
+    this.trailing,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primaryColor = theme.primaryColor;
+    final textColor = theme.textTheme.bodyLarge?.color ?? Colors.white;
+
     final titleStyle = TextStyle(
-      color: isActive ? const Color(0xFF8B5CF6) : Colors.white,
+      color: isActive ? primaryColor : textColor,
       fontWeight: FontWeight.w600,
     );
 
@@ -30,7 +37,7 @@ class TrackItem extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: isActive ? Colors.white.withOpacity(0.1) : null,
+          color: isActive ? primaryColor.withOpacity(0.12) : null,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -52,10 +59,10 @@ class TrackItem extends StatelessWidget {
                       color: Colors.black.withOpacity(0.4),
                       child: Center(
                         child: isPlaying
-                            ? const Icon(
-                                Icons.equalizer,
+                            ? const EqualizerVisualizer(
                                 color: Colors.white,
-                                size: 24,
+                                width: 20,
+                                height: 20,
                               )
                             : const Icon(
                                 Icons.play_arrow,
@@ -79,11 +86,15 @@ class TrackItem extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     _formatDuration(track.duration),
-                    style: const TextStyle(color: Colors.grey, fontSize: 12),
+                    style: TextStyle(
+                      color: textColor.withOpacity(0.6),
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
             ),
+            if (trailing != null) trailing!,
           ],
         ),
       ),
